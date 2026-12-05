@@ -1,0 +1,3468 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5fa">
+<title>Әдет трекері</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+<style>
+  /* =========================================================
+     Design Tokens, Themes & ColorOS 17 Spring Curves
+     ========================================================= */
+  :root {
+    --anim-speed: 1;
+    --spring-bounce: cubic-bezier(0.22, 1.28, 0.36, 1);
+    --spring-fluid: cubic-bezier(0.25, 1.06, 0.32, 1);
+    --spring-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --bg: #f4f5fa;
+    --bg-glow: rgba(124, 93, 250, 0.08);
+    --card: #ffffff;
+    --card-soft: #f0f1f7;
+    --text: #141422;
+    --text-2: #484b63;
+    --muted: #73758c;
+    --line: rgba(224, 226, 240, 0.85);
+    --line-strong: rgba(202, 206, 228, 0.92);
+    --accent: #7c5dfa;
+    --accent-start: #9b6bff;
+    --accent-end: #7c5dfa;
+    --soft: #ede8ff;
+    --soft-border: rgba(124, 93, 250, 0.24);
+    --cb-border: #d2d5e3;
+    --nav-bg: rgba(255, 255, 255, 0.95);
+    --nav-icon: #1a1b2a;
+    --new-bg: #181826;
+    --new-fg: #ffffff;
+    --track: #eaecf5;
+    --ripple: rgba(124, 93, 250, 0.16);
+    --card-shadow: 0 4px 20px rgba(20, 20, 52, 0.048);
+    --nav-shadow: 0 -8px 28px rgba(20, 20, 52, 0.065);
+    --fab-shadow: 0 12px 28px rgba(124, 93, 250, 0.42);
+    --hero-shadow: 0 14px 32px rgba(34, 20, 88, 0.24);
+    --overlay: rgba(16, 16, 32, 0.38);
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0a0a10;
+    --bg-glow: rgba(124, 93, 250, 0.14);
+    --card: #151520;
+    --card-soft: #202030;
+    --text: #f4f4fa;
+    --text-2: #c6c8dc;
+    --muted: #8a8da6;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --accent: #8c6eff;
+    --accent-start: #a580ff;
+    --accent-end: #7c5dfa;
+    --soft: rgba(140, 110, 255, 0.18);
+    --soft-border: rgba(140, 110, 255, 0.34);
+    --cb-border: #3a3c54;
+    --nav-bg: rgba(21, 21, 32, 0.95);
+    --nav-icon: #e6e8f4;
+    --new-bg: #f4f4fa;
+    --new-fg: #10101a;
+    --track: #232436;
+    --ripple: rgba(165, 139, 255, 0.22);
+    --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+    --nav-shadow: 0 -8px 30px rgba(0, 0, 0, 0.48);
+    --fab-shadow: 0 12px 30px rgba(124, 93, 250, 0.5);
+    --hero-shadow: 0 16px 36px rgba(6, 4, 22, 0.62);
+    --overlay: rgba(4, 4, 10, 0.66);
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: var(--bg);
+    transition: background-color calc(0.32s * var(--anim-speed)) ease;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    color: var(--text);
+    font-family: "Inter", Roboto, "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+    background: transparent;
+    transition: color calc(0.28s * var(--anim-speed)) ease;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 88% 0%, var(--bg-glow), transparent 44%),
+      radial-gradient(circle at 10% 16%, var(--bg-glow), transparent 38%);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
+    padding: 0;
+    position: relative;
+    transition:
+      transform calc(0.28s * var(--anim-speed)) var(--spring-bounce),
+      background-color calc(0.22s * var(--anim-speed)) ease,
+      color calc(0.2s * var(--anim-speed)) ease,
+      opacity calc(0.2s * var(--anim-speed)) ease,
+      border-color calc(0.22s * var(--anim-speed)) ease;
+  }
+
+  /* Tactile compression & Luminous Tap Ripple */
+  /* Қысым мен бағытты сезетін серпімді деформация:
+     --tx/--ty = түртілген нүктенің бағыты, --sq = қысым тереңдігі, --k = өлшемге байланысты коэффициент */
+  .tap-press {
+    transform:
+      perspective(640px)
+      rotateX(calc(var(--ty, 0) * -7deg * var(--k, 1)))
+      rotateY(calc(var(--tx, 0) * 7deg * var(--k, 1)))
+      scale(var(--sq, 0.955)) !important;
+    transition: transform calc(0.18s * var(--anim-speed)) ease-out !important;
+  }
+
+  /* Саусақты ілесетін жарық дақ (Luminous Rendering) */
+
+  .ripple-host {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tap-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--ripple) 0%, transparent 72%);
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.95;
+    animation: rippleExpand calc(0.55s * var(--anim-speed)) var(--spring-fluid) forwards;
+    z-index: 2;
+  }
+
+  @keyframes rippleExpand {
+    to {
+      transform: translate(-50%, -50%) scale(2.8);
+      opacity: 0;
+    }
+  }
+
+  /* =========================================================
+     Window-Depth Stage Layering (ColorOS 17 Depth Effect)
+     ========================================================= */
+  .stage {
+    min-height: 100svh;
+  }
+
+  /* depth effect on the content only: fixed nav/fab are NOT inside a transformed box */
+  .app {
+    transform-origin: center top;
+    transition: transform calc(0.42s * var(--anim-speed)) var(--spring-sheet);
+  }
+
+  body.depth-open .app {
+    transform: scale(0.96) translateY(6px);
+  }
+
+  body.depth-open .stage {
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     ColorOS 17 Fluid Cloud (Динамикалық капсула)
+     ========================================================= */
+  .fluid-cloud-wrap {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 90;
+    padding: 0 16px;
+  }
+
+  .fluid-cloud {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: min(360px, 92vw);
+    padding: 9px 16px 9px 11px;
+    border-radius: 999px;
+    background: rgba(18, 18, 30, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 14px 36px rgba(10, 8, 28, 0.32),
+      0 0 0 1px rgba(140, 110, 255, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transform: translateY(-28px) scaleX(0.42) scaleY(0.55);
+    opacity: 0;
+    transition:
+      transform calc(0.46s * var(--anim-speed)) var(--spring-bounce),
+      opacity calc(0.24s * var(--anim-speed)) ease,
+      box-shadow calc(0.3s * var(--anim-speed)) ease;
+    will-change: transform, opacity;
+  }
+
+  .fluid-cloud.show {
+    transform: translateY(0) scaleX(1) scaleY(1);
+    opacity: 1;
+  }
+
+  .fluid-cloud.bump {
+    animation: cloudBump calc(0.34s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  @keyframes cloudBump {
+    0%   { transform: translateY(0) scale(1); }
+    40%  { transform: translateY(1px) scale(1.06, 0.96); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .cloud-ic {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: rgba(124, 93, 250, 0.28);
+    color: #c4b5fd;
+  }
+
+  .cloud-ic.ok    { background: rgba(46, 196, 182, 0.25); color: #5eead4; }
+  .cloud-ic.gold  { background: rgba(251, 191, 36, 0.25); color: #fde047; }
+  .cloud-ic.red   { background: rgba(239, 68, 82, 0.25);  color: #fca5a5; }
+
+  .cloud-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* =========================================================
+     Main App Container & Tab Cross-Fade Transitions
+     ========================================================= */
+  .app {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 18px calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .view-enter-right {
+    animation: viewSlideRight calc(0.38s * var(--anim-speed)) var(--spring-fluid) both;
+  }
+
+  .view-enter-left {
+    animation: viewSlideLeft calc(0.38s * var(--anim-speed)) var(--spring-fluid) both;
+  }
+
+  @keyframes viewSlideRight {
+    from { opacity: 0; transform: translateX(26px) scale(0.985); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  @keyframes viewSlideLeft {
+    from { opacity: 0; transform: translateX(-26px) scale(0.985); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .stagger-item {
+    animation: staggerIn calc(0.42s * var(--anim-speed)) var(--spring-fluid) backwards;
+    animation-delay: calc(var(--stagger, 0) * 35ms * var(--anim-speed));
+  }
+
+  @keyframes staggerIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.975); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  /* =========================================================
+     Top App Bar
+     ========================================================= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .menu-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .av {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #9d6eff, #774ef6);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: 0.03em;
+    flex: none;
+    box-shadow: 0 6px 16px rgba(124, 93, 250, 0.34);
+  }
+
+  .av.big {
+    width: 82px;
+    height: 82px;
+    font-size: 28px;
+    margin: 0 auto 14px;
+  }
+
+  /* =========================================================
+     Midnight-Indigo Hero Progress Card (Breathing Nebula)
+     ========================================================= */
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(135deg, #1e1446 0%, #332078 52%, #1a113c 100%);
+    color: #ffffff;
+    border-radius: 26px;
+    padding: 22px 20px;
+    box-shadow: var(--hero-shadow);
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow calc(0.45s * var(--anim-speed)) ease, transform calc(0.35s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .hero::before {
+    top: -46px;
+    right: -28px;
+    width: 170px;
+    height: 170px;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.34) 0%, transparent 70%);
+  }
+
+  .hero::after {
+    bottom: -58px;
+    left: -24px;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, transparent 72%);
+  }
+
+  @keyframes nebulaBreath {
+    0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.72; }
+    50%      { transform: scale(1.18) translate(-8px, 6px); opacity: 1; }
+  }
+
+  .hero.celebrate {
+    animation: heroAurora calc(0.85s * var(--anim-speed)) var(--spring-fluid);
+    box-shadow:
+      0 16px 38px rgba(124, 93, 250, 0.45),
+      0 0 0 2px rgba(196, 181, 253, 0.38);
+  }
+
+  @keyframes heroAurora {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.022); }
+    100% { transform: scale(1); }
+  }
+
+  .hero-left {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-label-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .hero-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .today-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .hero-count {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    align-items: baseline;
+    gap: 0;
+    font-size: clamp(20px, 6vw, 27px);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    margin-bottom: 7px;
+  }
+
+  .odo-slot {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 0.04em 0.12em;
+    margin: 0 -0.12em;
+  }
+
+  .odo-num {
+    display: inline-block;
+  }
+
+  .odo-num.roll-up {
+    animation: odoUp calc(0.32s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  .odo-num.roll-down {
+    animation: odoDown calc(0.32s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  @keyframes odoUp {
+    0%   { transform: translateY(55%); opacity: 0.25; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes odoDown {
+    0%   { transform: translateY(-55%); opacity: 0.25; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .hero-msg {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.38;
+    transition: opacity calc(0.22s * var(--anim-speed)) ease;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    flex: none;
+    z-index: 1;
+  }
+
+  .ring-svg {
+    width: 86px;
+    height: 86px;
+    transform: rotate(-90deg);
+    display: block;
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 8;
+  }
+
+  .ring-fill {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .ring-pct {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 16.5px;
+    font-weight: 750;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     Section Header & Sliding Filter Pill Bar
+     ========================================================= */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .filt-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--card-soft);
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+
+  .filt-slider {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: 0 3px 10px rgba(20, 20, 52, 0.08);
+    transition: transform calc(0.38s * var(--anim-speed)) var(--spring-bounce);
+    pointer-events: none;
+  }
+
+  :root[data-theme="dark"] .filt-slider {
+    background: var(--soft);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .filt-btn {
+    position: relative;
+    z-index: 1;
+    padding: 8px 4px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .filt-btn.on {
+    color: var(--accent);
+  }
+
+  /* =========================================================
+     Habit Cards, Sheen Sweep & Spark Particles
+     ========================================================= */
+  .habit-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hc {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition:
+      transform calc(0.32s * var(--anim-speed)) var(--spring-bounce),
+      background-color calc(0.24s * var(--anim-speed)) ease,
+      border-color calc(0.24s * var(--anim-speed)) ease,
+      opacity calc(0.28s * var(--anim-speed)) ease,
+      max-height calc(0.32s * var(--anim-speed)) var(--spring-fluid),
+      margin-bottom calc(0.32s * var(--anim-speed)) var(--spring-fluid),
+      padding calc(0.32s * var(--anim-speed)) var(--spring-fluid);
+    max-height: 160px;
+  }
+
+  .hc.collapsing {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+    max-height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: transparent;
+    pointer-events: none;
+  }
+
+  .hc-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 20%, rgba(167, 139, 250, 0.24) 50%, transparent 80%);
+    transform: translateX(-110%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hc.sweep .hc-sheen {
+    animation: cardSweep calc(0.65s * var(--anim-speed)) var(--spring-fluid);
+  }
+
+  @keyframes cardSweep {
+    0%   { transform: translateX(-110%); }
+    100% { transform: translateX(120%); }
+  }
+
+  .ico-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--ib);
+    color: var(--ic);
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: transform calc(0.34s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  .hc.ok .ico-badge {
+    transform: scale(0.95);
+  }
+
+  :root[data-theme="dark"] .ico-badge {
+    background: color-mix(in srgb, var(--ic) 17%, transparent);
+  }
+
+  .hc-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hc-name {
+    display: inline-block;
+    position: relative;
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.3;
+    color: var(--text);
+    word-break: break-word;
+    transition: color calc(0.25s * var(--anim-speed)) ease, opacity calc(0.25s * var(--anim-speed)) ease;
+  }
+
+  .hc-name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    height: 1.7px;
+    background: var(--muted);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform calc(0.32s * var(--anim-speed)) var(--spring-fluid);
+  }
+
+  .hc.ok .hc-name {
+    color: var(--muted);
+    opacity: 0.78;
+  }
+
+  .hc.ok .hc-name::after {
+    transform: scaleX(1);
+  }
+
+  .hc-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .hc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .hc-meta svg {
+    flex: none;
+    opacity: 0.85;
+  }
+
+  .hc-streak {
+    color: #e67e22;
+    font-weight: 650;
+  }
+
+  :root[data-theme="dark"] .hc-streak {
+    color: #fb923c;
+  }
+
+  .hc-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .edit-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--card-soft);
+    color: var(--text-2);
+    display: grid;
+    place-items: center;
+  }
+
+  .cb {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--cb-border);
+    background: transparent;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    transition:
+      background-color calc(0.24s * var(--anim-speed)) ease,
+      border-color calc(0.24s * var(--anim-speed)) ease,
+      box-shadow calc(0.28s * var(--anim-speed)) ease,
+      transform calc(0.28s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  .cb .chk-path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset calc(0.32s * var(--anim-speed)) var(--spring-fluid);
+  }
+
+  .hc.ok .cb {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 5px 14px rgba(124, 93, 250, 0.38);
+  }
+
+  .hc.ok .cb .chk-path {
+    stroke-dashoffset: 0;
+  }
+
+  .cb.pop {
+    animation: cbSquashPop calc(0.42s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  @keyframes cbSquashPop {
+    0%   { transform: scale(1); }
+    24%  { transform: scale(0.78); }
+    62%  { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  /* Radial Spark Particles */
+  .spark {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 95;
+    transform: translate(-50%, -50%);
+  }
+
+  @keyframes sparkFly {
+    0%   { transform: translate(-50%, -50%) translate(0, 0) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  /* =========================================================
+     Generic Cards, Buttons & Empty State
+     ========================================================= */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 38px 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .empty-ic {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    font-size: 28px;
+  }
+
+  .empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    color: #ffffff;
+    padding: 13px 20px;
+    border-radius: 15px;
+    font-weight: 650;
+    font-size: 14.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: 0 6px 18px rgba(124, 93, 250, 0.28);
+  }
+
+  .btn.ghost {
+    background: var(--card-soft);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .btn.red {
+    background: rgba(239, 68, 82, 0.12);
+    color: #e53948;
+    border: 1px solid rgba(239, 68, 82, 0.24);
+    box-shadow: none;
+  }
+
+  .btn.red-solid {
+    background: #ef4452;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(239, 68, 82, 0.28);
+  }
+
+  /* =========================================================
+     Floating FAB & Frosted 5-Tab Liquid Morphing Bottom Bar
+     ========================================================= */
+  .fab {
+    position: fixed;
+    right: max(20px, calc(50% - 230px + 20px));
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #9f70ff, #7750f7);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow: var(--fab-shadow);
+    z-index: 16;
+    transition:
+      transform calc(0.36s * var(--anim-speed)) var(--spring-bounce),
+      opacity calc(0.24s * var(--anim-speed)) ease;
+  }
+
+  .fab.hidden {
+    transform: scale(0.4) translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .nav {
+    pointer-events: auto;
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background: var(--nav-bg);
+    border-top: 1px solid var(--line);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    box-shadow: var(--nav-shadow);
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    gap: 2px;
+  }
+
+  .nav-pill {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    height: 54px;
+    border-radius: 18px;
+    background: var(--soft);
+    border: 1px solid var(--soft-border);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform calc(0.42s * var(--anim-speed)) var(--spring-bounce);
+    will-change: transform;
+  }
+
+  .nav-pill.stretch {
+    animation: pillStretch calc(0.36s * var(--anim-speed)) var(--spring-fluid);
+  }
+
+  @keyframes pillStretch {
+    0%   { scale: 1 1; }
+    45%  { scale: 1.16 0.92; }
+    100% { scale: 1 1; }
+  }
+
+  .ntab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 54px;
+    border-radius: 18px;
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--muted);
+  }
+
+  .ntab .nic {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--nav-icon);
+    transition:
+      color calc(0.22s * var(--anim-speed)) ease,
+      transform calc(0.36s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  .ntab.on {
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .ntab.on .nic {
+    color: var(--accent);
+    transform: translateY(-1.5px) scale(1.08);
+  }
+
+  .ntab.new-tab .nic {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--new-bg);
+    color: var(--new-fg);
+  }
+
+  /* =========================================================
+     Home / Statistics Tab (Wave Heatmap Reveal)
+     ========================================================= */
+  .stats-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .stat-tile {
+    padding: 15px 10px;
+    text-align: center;
+  }
+
+  .stat-tile b {
+    display: block;
+    font-size: 22px;
+    font-weight: 750;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+
+  .stat-tile span {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 550;
+  }
+
+  .sc {
+    padding: 15px 16px;
+    margin-bottom: 12px;
+  }
+
+  .sc-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 13px;
+  }
+
+  .sc-head .ico-badge {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sc-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sc-name {
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sc-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 4px;
+  }
+
+  .heat-grid i {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: var(--track);
+  }
+
+  .heat-grid i.on {
+    background: var(--ic);
+  }
+
+  @keyframes heatWave {
+    from { opacity: 0; transform: scale(0.45); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* =========================================================
+     Calendar Tab
+     ========================================================= */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .cal-title {
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  .cal-nav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    font-size: 21px;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+  }
+
+  .cal-wk, .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+
+  .cal-wk {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .cal-days {
+    padding: 14px 12px;
+  }
+
+  .cday {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    border: 1.5px solid transparent;
+    display: grid;
+    place-items: center;
+  }
+
+  .cday.hi { color: #ffffff; }
+  .cday.td { border-color: var(--accent); }
+  .cday.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cday:disabled { opacity: 0.28; cursor: default; }
+
+  .cal-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .legend-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-dots i {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: block;
+  }
+
+  /* =========================================================
+     Profile Tab & Animation Speed Selector
+     ========================================================= */
+  .prof-card {
+    padding: 22px 18px;
+    margin-bottom: 12px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    margin-bottom: 12px;
+  }
+
+  .setting-col {
+    padding: 15px 18px;
+    margin-bottom: 12px;
+  }
+
+  .theme-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .theme-ic {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+
+  .switch {
+    width: 52px;
+    height: 29px;
+    border-radius: 999px;
+    background: var(--track);
+    border: 1px solid var(--line-strong);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .switch.on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .switch i {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    transition: transform calc(0.32s * var(--anim-speed)) var(--spring-bounce);
+  }
+
+  .switch.on i {
+    transform: translateX(23px);
+  }
+
+  .speed-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--card-soft);
+  }
+
+  .speed-btn {
+    padding: 9px 6px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .speed-btn.on {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: 0 3px 10px rgba(20, 20, 52, 0.08);
+  }
+
+  :root[data-theme="dark"] .speed-btn.on {
+    background: var(--soft);
+  }
+
+  .stats-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stats-grid2 .card {
+    padding: 16px;
+  }
+
+  .stats-grid2 b {
+    display: block;
+    font-size: 24px;
+    font-weight: 750;
+    margin-bottom: 2px;
+  }
+
+  .stats-grid2 span {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* =========================================================
+     Side Drawer (with 7-Day Week Strip)
+     ========================================================= */
+  .drawer-ov {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(0.28s * var(--anim-speed)) ease;
+  }
+
+  .drawer-ov.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    width: min(320px, 86vw);
+    height: 100%;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    border-top-right-radius: 26px;
+    border-bottom-right-radius: 26px;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateX(-104%);
+    transition: transform calc(0.42s * var(--anim-speed)) var(--spring-sheet);
+    overflow-y: auto;
+  }
+
+  .drawer-ov.show .drawer {
+    transform: translateX(0);
+  }
+
+  .drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drawer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 750;
+    font-size: 17px;
+  }
+
+  .drawer-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--card-soft);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+  }
+
+  .drawer-sec-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .wday {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 2px;
+    border-radius: 12px;
+    background: var(--card-soft);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .wday b {
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  .wday.on {
+    background: var(--accent);
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .wday.on b {
+    color: #ffffff;
+  }
+
+  .wday:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+
+  .drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .drawer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .drawer-item.on {
+    background: var(--soft);
+    color: var(--accent);
+  }
+
+  .drawer-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .drawer-divider {
+    height: 1px;
+    background: var(--line);
+  }
+
+  .drawer-foot {
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* =========================================================
+     Swipe-to-Dismiss Bottom Sheets & Forms
+     ========================================================= */
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--muted);
+    margin: 14px 0 7px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color calc(0.2s * var(--anim-speed)) ease;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  .ov {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 70;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(0.26s * var(--anim-speed)) ease;
+  }
+
+  .ov.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(105%);
+    transition: transform calc(0.42s * var(--anim-speed)) var(--spring-sheet);
+    max-height: 90dvh;
+    overflow-y: auto;
+    will-change: transform;
+  }
+
+  .ov.show .sheet {
+    transform: translateY(0);
+  }
+
+  .sheet.dragging {
+    transition: none !important;
+  }
+
+  .sheet-drag-zone {
+    padding: 4px 0 8px;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .sheet-drag-zone:active {
+    cursor: grabbing;
+  }
+
+  .handle {
+    width: 42px;
+    height: 4.5px;
+    border-radius: 4px;
+    background: var(--line-strong);
+    margin: 0 auto 12px;
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .freq-chip {
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .freq-chip.on {
+    background: var(--soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .icon-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .icon-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 6px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .icon-opt .mini-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ib);
+    color: var(--ic);
+    display: grid;
+    place-items: center;
+  }
+
+  :root[data-theme="dark"] .icon-opt .mini-badge {
+    background: color-mix(in srgb, var(--ic) 17%, transparent);
+  }
+
+  .icon-opt.on {
+    border-color: var(--accent);
+    background: var(--soft);
+    color: var(--accent);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn-row .btn {
+    flex: 1;
+  }
+
+  .del-inline {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* =========================================================
+     ColorOS 17 Living Flow: сағат трансформациясы
+     ========================================================= */
+  .stage.pre {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stage.reveal {
+    animation: stageReveal calc(0.85s * var(--anim-speed)) var(--spring-fluid) backwards;
+  }
+
+  @keyframes stageReveal {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .clock-intro {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #ffffff;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .clock-intro.show { display: flex; }
+  .clock-intro.leaving { pointer-events: none; }
+
+  .ci-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 34%, #4a35b0 0%, #1e1446 46%, #0b0719 100%);
+    transition: opacity calc(0.7s * var(--anim-speed)) ease 0.12s;
+    overflow: hidden;
+  }
+
+  .ci-bg::before,
+  .ci-bg::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    animation: nebulaBreath 7s ease-in-out infinite;
+  }
+
+  .ci-bg::before {
+    width: 360px; height: 360px;
+    top: 8%; right: -90px;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.4), transparent 70%);
+  }
+
+  .ci-bg::after {
+    width: 320px; height: 320px;
+    bottom: 6%; left: -80px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.34), transparent 72%);
+    animation-direction: reverse;
+  }
+
+  .clock-intro.leaving .ci-bg { opacity: 0; }
+
+  .ci-clock {
+    position: relative;
+    font-size: 96px;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 22px rgba(167, 139, 250, 0.5);
+    will-change: transform;
+  }
+
+  .ci-date {
+    position: relative;
+    font-size: 16px;
+    font-weight: 550;
+    color: rgba(255, 255, 255, 0.74);
+    transition: opacity calc(0.3s * var(--anim-speed)) ease;
+  }
+
+  .ci-hint {
+    position: absolute;
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+    animation: hintFloat 2.2s ease-in-out infinite;
+    transition: opacity calc(0.3s * var(--anim-speed)) ease;
+  }
+
+  .clock-intro.leaving .ci-date,
+  .clock-intro.leaving .ci-hint { opacity: 0; }
+
+  @keyframes hintFloat {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50%      { transform: translateY(-6px); opacity: 0.95; }
+  }
+
+  .hero-clock {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-clock b { font-weight: 750; }
+
+  /* =========================================================
+     Пульсациялайтын жарық: прогресс жолағы, сақина, капсула
+     ========================================================= */
+  .pbar {
+    position: relative;
+    height: 6px;
+    margin-top: 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .pbar-fill {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    overflow: hidden;
+    background: linear-gradient(90deg, #c4b5fd, #8b5cf6);
+    transform-origin: left center;
+    will-change: transform;
+    transition: transform calc(0.6s * var(--anim-speed)) var(--spring-fluid);
+  }
+
+  .pbar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.7) 50%, transparent 70%);
+    transform: translateX(-110%);
+  }
+
+  .pbar-fill.flash::after {
+    animation: barShimmer 0.8s ease-out;
+  }
+
+  @keyframes barGlow {
+    0%, 100% { box-shadow: 0 0 7px rgba(167, 139, 250, 0.45); }
+    50%      { box-shadow: 0 0 16px rgba(196, 181, 253, 0.95); }
+  }
+
+  @keyframes barShimmer {
+    0%   { transform: translateX(-110%); }
+    60%, 100% { transform: translateX(120%); }
+  }
+
+  @keyframes barFlash {
+    0%   { filter: brightness(2.1) saturate(1.3); }
+    100% { filter: brightness(1) saturate(1); }
+  }
+
+
+
+  @keyframes ringPulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.3)); }
+    50%      { filter: drop-shadow(0 0 14px rgba(196, 181, 253, 0.75)); }
+  }
+
+  .cloud-ic { position: relative; }
+
+  .cloud-ic::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    opacity: 0;
+  }
+
+  .fluid-cloud.show .cloud-ic::after {
+    animation: icPulse 1.7s ease-out 1;
+  }
+
+  @keyframes icPulse {
+    0%   { transform: scale(0.85); opacity: 0.75; }
+    100% { transform: scale(1.55); opacity: 0; }
+  }
+
+  /* =========================================================
+     Карточканы саусаққа ілестіріп сүйреу (серпімді созылу)
+     ========================================================= */
+  .hc {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .hc.dragging-card {
+    transform: translate3d(var(--dx, 0px), 0, 0) !important;
+    transition: none !important;
+    z-index: 3;
+  }
+
+  .hc.dragging-card.armed {
+    box-shadow: 0 0 0 2px var(--accent), var(--card-shadow);
+  }
+
+  .ring-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.3), transparent 68%);
+  }
+
+  /* panes stay alive in the DOM: switching = display toggle + one animation */
+  .pane { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; pointer-events: none; contain: layout style; }
+  .pane.active { position: relative; visibility: visible; pointer-events: auto; }
+  .pane.nostagger .stagger-item { animation: none; }
+
+  .ring-fill { transition: stroke-dashoffset calc(0.75s * var(--anim-speed)) var(--spring-fluid); }
+
+  .drawer { will-change: transform; }
+  .hc { contain: layout style; }
+
+  /* Жеңіл режим: ең ауыр эффектілер өшеді */
+  :root[data-lite="1"] {
+    --card-shadow: none;
+    --nav-shadow: none;
+    --fab-shadow: none;
+    --hero-shadow: none;
+  }
+  :root[data-lite="1"] .tap-ripple,
+  :root[data-lite="1"] .hc-sheen,
+  :root[data-lite="1"] .spark,
+  :root[data-lite="1"] .hero::before,
+  :root[data-lite="1"] .hero::after { display: none; }
+  :root[data-lite="1"] .stagger-item { animation: none; }
+  :root[data-lite="1"] .tap-press { transform: scale(0.97) !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ColorOS 17: сағат трансформациясы (ашылу экраны) -->
+<div class="clock-intro" id="clockIntro" aria-hidden="true">
+  <div class="ci-bg" id="ciBg"></div>
+  <div class="ci-clock" id="ciClock">00:00</div>
+  <div class="ci-date" id="ciDate"></div>
+  <div class="ci-hint">Ашу үшін түртіңіз</div>
+</div>
+
+<!-- ColorOS 17 Fluid Cloud (Динамикалық капсула) -->
+<div class="fluid-cloud-wrap" aria-live="polite">
+  <div class="fluid-cloud" id="fluidCloud">
+    <span class="cloud-ic" id="cloudIc"></span>
+    <span class="cloud-text" id="cloudText"></span>
+  </div>
+</div>
+
+<!-- Main Depth-Layered Stage -->
+<div class="stage" id="stage">
+  <div class="app" id="app"></div>
+  <button class="fab ripple-host" id="fab" aria-label="Жаңа әдет қосу"></button>
+  <div class="nav-wrap">
+    <nav class="nav" id="nav" aria-label="Негізгі мәзір">
+      <div class="nav-pill" id="navPill" aria-hidden="true"></div>
+    </nav>
+  </div>
+</div>
+
+<!-- Slide-Over Side Drawer -->
+<div class="drawer-ov" id="drawerOv" aria-hidden="true">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-label="Мәзір" id="drawerBody"></aside>
+</div>
+
+<!-- Add / Edit Habit Bottom Sheet (Swipe-to-Dismiss) -->
+<div class="ov" id="ovAdd" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheetAdd">
+    <div class="sheet-drag-zone" data-drag-sheet="ovAdd">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Жаңа әдет</h2>
+        <button class="drawer-close ripple-host" id="closeAddX" aria-label="Жабу"></button>
+      </div>
+    </div>
+
+    <label for="nameIn">Атауы</label>
+    <input type="text" id="nameIn" maxlength="45" placeholder="Мысалы: 8 стақан су ішу" autocomplete="off">
+
+    <label for="noteIn">Қысқаша сипаттама (міндетті емес)</label>
+    <input type="text" id="noteIn" maxlength="60" placeholder="Мысалы: Таңертең және кешке" autocomplete="off">
+
+    <label>Жиілігі</label>
+    <div class="chips" id="freqChips"></div>
+
+    <label>Белгіше</label>
+    <div class="icon-picker" id="iconPicker"></div>
+
+    <div class="btn-row">
+      <button class="btn ghost ripple-host" id="cancelAdd">Бас тарту</button>
+      <button class="btn ripple-host" id="saveAdd">Сақтау</button>
+    </div>
+    <button class="btn red del-inline ripple-host" id="editDelBtn" style="display:none">Өшіру</button>
+  </div>
+</div>
+
+<!-- Confirmation Bottom Sheet (Swipe-to-Dismiss) -->
+<div class="ov" id="ovAsk" role="dialog" aria-modal="true" aria-labelledby="aT">
+  <div class="sheet" id="sheetAsk">
+    <div class="sheet-drag-zone" data-drag-sheet="ovAsk">
+      <div class="handle"></div>
+      <h2 id="aT"></h2>
+    </div>
+    <div class="sub" id="aS" style="margin-top:4px"></div>
+    <div class="btn-row">
+      <button class="btn ghost ripple-host" id="aNo">Жоқ</button>
+      <button class="btn red-solid ripple-host" id="aYes">Иә, өшіру</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     Configuration, Localization & Palette
+     ========================================================= */
+  const STORAGE_KEY = 'adet-trekeri-v1';
+  const KW = ['Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб', 'Жс'];
+  const KM = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+
+  const FREQS = {
+    daily:    'Күн сайын',
+    weekdays: 'Жұмыс күндері',
+    weekends: 'Демалыс күндері'
+  };
+
+  const FILTERS = ['all', 'todo', 'done'];
+  const FILTER_LABELS = {
+    all:  'Барлығы',
+    todo: 'Қалғаны',
+    done: 'Орындалған'
+  };
+
+  const ANIM_SPEEDS = {
+    soft:     { label: 'Жұмсақ',   mult: 1.35 },
+    standard: { label: 'Стандарт', mult: 1.0  },
+    fast:     { label: 'Жылдам',   mult: 0.65 }
+  };
+
+  const ICONS_META = {
+    water:   { label: 'Су',       bg: '#e6f9f7', color: '#2ec4b6' },
+    book:    { label: 'Оқу',      bg: '#eceeff', color: '#5b67f1' },
+    focus:   { label: 'Фокус',    bg: '#fdecef', color: '#e55c82' },
+    journal: { label: 'Күнделік', bg: '#fff7e2', color: '#e5a912' },
+    sport:   { label: 'Спорт',    bg: '#ffeded', color: '#e05a5a' },
+    work:    { label: 'Жұмыс',    bg: '#f3ebff', color: '#8b5cf6' },
+    other:   { label: 'Басқа',    bg: '#eef2f6', color: '#64748b' }
+  };
+
+  const LEGACY_CAT_MAP = {
+    health: 'water',
+    study:  'book',
+    sport:  'sport',
+    work:   'work',
+    other:  'other'
+  };
+
+  const TAB_ORDER = ['home', 'cal', 'habits', 'prof'];
+
+  /* =========================================================
+     Inline SVG Library
+     ========================================================= */
+  const SVG = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+    check: '<path class="chk-path" d="M6 12.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    pencil: '<path d="M15.2 5.2l3.6 3.6-9.6 9.6-4.2.6.6-4.2 9.6-9.6zM13.8 6.6l3.6 3.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    repeat: '<path d="M17 3l3 3-3 3M20 6H9a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h11a4 4 0 0 0 4-4v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    water: '<path fill="currentColor" d="M12 2.8C12 2.8 6 9.4 6 14a6 6 0 1 0 12 0c0-4.6-6-11.2-6-11.2z"/>',
+    book: '<path fill="currentColor" d="M3.5 5.8A2.3 2.3 0 0 1 5.8 3.5h4.7A2.5 2.5 0 0 1 12 4.3a2.5 2.5 0 0 1 1.5-.8h4.7a2.3 2.3 0 0 1 2.3 2.3v11.9a1.5 1.5 0 0 1-1.5 1.5h-5.3a2.3 2.3 0 0 0-1.7.8 2.3 2.3 0 0 0-1.7-.8H5a1.5 1.5 0 0 1-1.5-1.5V5.8zm8.5 1.3v10.2"/>',
+    focus: '<rect x="7" y="3" width="10" height="18" rx="2.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 17.5h2M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    journal: '<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M14.5 9.5l-4.2 4.2-.8 2.3 2.3-.8 4.2-4.2-1.5-1.5z" fill="currentColor"/>',
+    sport: '<circle cx="14.5" cy="5" r="2.1" fill="currentColor"/><path d="M7.5 19.5l3-4.5 2.3 1.5v4M10.2 12l2.1-3.2 3.1 1.5 2.6-1.3M8 10.2l2.6-1.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    work: '<path fill="currentColor" d="M9 4a2 2 0 0 0-2 2v1H4.5A2.5 2.5 0 0 0 2 9.5v8A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 19.5 7H17V6a2 2 0 0 0-2-2H9zm0 3V6h6v1H9z"/>',
+    other: '<path fill="currentColor" d="M12 2.5l2.5 5.6 6.1.7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4.1 6.1-.7L12 2.5z"/>',
+    home: '<path fill="currentColor" d="M12 3.2L3.2 10.6a1 1 0 0 0 .65 1.76H6V19a1.5 1.5 0 0 0 1.5 1.5h3.2v-4.8h2.6v4.8h3.2A1.5 1.5 0 0 0 18 19v-6.64h2.15a1 1 0 0 0 .65-1.76L12 3.2z"/>',
+    cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="3.2" fill="currentColor"/><path d="M7.5 2.8v2.6M16.5 2.8v2.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="6.5" y="10" width="3" height="2.6" rx="0.7" fill="var(--card)"/><rect x="10.5" y="10" width="3" height="2.6" rx="0.7" fill="var(--card)"/><rect x="14.5" y="10" width="3" height="2.6" rx="0.7" fill="var(--card)"/><rect x="6.5" y="14.2" width="3" height="2.6" rx="0.7" fill="var(--card)"/><rect x="10.5" y="14.2" width="3" height="2.6" rx="0.7" fill="var(--card)"/>',
+    sealCheck: '<path fill="currentColor" d="M12 2l2.3 1.7 2.8-.3 1.2 2.6 2.6 1.2-.3 2.8L22 12l-1.4 2.3.3 2.8-2.6 1.2-1.2 2.6-2.8-.3L12 22l-2.3-1.4-2.8.3-1.2-2.6-2.6-1.2.3-2.8L2 12l1.4-2.3-.3-2.8 2.6-1.2 1.2-2.6 2.8.3L12 2z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.8" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    user: '<circle cx="12" cy="8" r="4.1" fill="currentColor"/><path fill="currentColor" d="M4.2 20.2c0-3.7 3.5-5.9 7.8-5.9s7.8 2.2 7.8 5.9c0 .5-.4.8-.9.8H5.1c-.5 0-.9-.3-.9-.8z"/>',
+    sun: '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M2.5 12h2.2M19.3 12h2.2M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    moon: '<path fill="currentColor" d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/>',
+    sparkle: '<path fill="currentColor" d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>',
+    bolt: '<path fill="currentColor" d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z"/>',
+    filter: '<path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+  };
+
+  const ic = (name, size = 20) =>
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${SVG[name] || SVG.other}</svg>`;
+
+  /* =========================================================
+     Utilities
+     ========================================================= */
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2, '0');
+  const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function getInitials(name) {
+    const clean = (name || '').trim();
+    if (!clean) return 'ӘТ';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+  }
+
+  function habitIconKey(h) {
+    if (h.icon && ICONS_META[h.icon]) return h.icon;
+    if (h.cat && LEGACY_CAT_MAP[h.cat]) return LEGACY_CAT_MAP[h.cat];
+    return 'other';
+  }
+
+  function habitFreqKey(h) {
+    return (h.freq && FREQS[h.freq]) ? h.freq : 'daily';
+  }
+
+  function motivationalMsg(pct) {
+    if (pct === 0) return 'Алға, керемет бастама!';
+    if (pct < 50) return 'Жақсы қарқын, жалғастырыңыз!';
+    if (pct < 100) return 'Жартысынан асты, тоқтама!';
+    return 'Барлық әдет орындалды! 🎉';
+  }
+
+  /* =========================================================
+     State & LocalStorage Persistence
+     ========================================================= */
+  let S = { habits: [], log: {}, name: '', theme: 'light', animSpeed: 'standard', lite: false };
+  let tab = 'habits';
+  let sel = dateKey(today());
+  let filt = 'all';
+  let cm = new Date(today().getFullYear(), today().getMonth(), 1);
+  let editingId = null;
+  let formFreq = 'daily';
+  let formIcon = 'water';
+  let askCallback = null;
+  let drawerDirty = true;
+
+  function seedDefaultHabits() {
+    S = {
+      name: '',
+      theme: 'light',
+      animSpeed: 'standard',
+      lite: false,
+      habits: [
+        { id: 'h_water',   name: '8 стақан су ішу',              note: '', icon: 'water',   freq: 'daily' },
+        { id: 'h_book',    name: '20 минут кітап оқу',           note: '', icon: 'book',    freq: 'daily' },
+        { id: 'h_focus',   name: 'Таңғы 9-ға дейін желісіз',     note: '', icon: 'focus',   freq: 'weekdays' },
+        { id: 'h_journal', name: 'Күнделік жазу',                note: '', icon: 'journal', freq: 'daily' },
+        { id: 'h_sport',   name: 'Жаттығу жасау',                note: '', icon: 'sport',   freq: 'weekdays' }
+      ],
+      log: {}
+    };
+    save();
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === null) {
+        seedDefaultHabits();
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.habits)) {
+        S = {
+          habits: parsed.habits,
+          log: parsed.log && typeof parsed.log === 'object' ? parsed.log : {},
+          name: typeof parsed.name === 'string' ? parsed.name : '',
+          theme: parsed.theme === 'dark' ? 'dark' : 'light',
+          animSpeed: ANIM_SPEEDS[parsed.animSpeed] ? parsed.animSpeed : 'standard',
+          lite: parsed.lite === true
+        };
+      }
+    } catch (e) {
+      seedDefaultHabits();
+    }
+    S.habits = S.habits.map(h => ({
+      ...h,
+      icon: habitIconKey(h),
+      freq: habitFreqKey(h),
+      note: typeof h.note === 'string' ? h.note : ''
+    }));
+  }
+
+  let saveTimer = 0;
+  function flushSave() {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    } catch (e) {}
+  }
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 400);
+    TAB_ORDER.forEach(k => dirty.add(k));
+    drawerDirty = true;
+    schedulePrerender();
+  }
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave();
+  });
+
+  function applyThemeAndSpeed() {
+    const isDark = S.theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    if (S.lite) document.documentElement.setAttribute('data-lite', '1');
+    else document.documentElement.removeAttribute('data-lite');
+    const mult = (ANIM_SPEEDS[S.animSpeed] || ANIM_SPEEDS.standard).mult;
+    document.documentElement.style.setProperty('--anim-speed', String(mult));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#0a0a10' : '#f4f5fa');
+  }
+
+  /* =========================================================
+     ColorOS 17 Fluid Cloud Controller
+     ========================================================= */
+  let cloudTimer = null;
+  function showCloud(text, iconName = 'sparkle', tone = '') {
+    const cloud = $('#fluidCloud');
+    const icEl = $('#cloudIc');
+    const txtEl = $('#cloudText');
+    icEl.className = 'cloud-ic' + (tone ? ' ' + tone : '');
+    icEl.innerHTML = ic(iconName, 14);
+    txtEl.textContent = text;
+
+    if (cloud.classList.contains('show')) {
+      waapi(cloud, [
+        { transform: 'translateY(0) scale(1)' },
+        { transform: 'translateY(1px) scale(1.06, 0.96)', offset: 0.4 },
+        { transform: 'translateY(0) scale(1)' }
+      ], 340, 'ease-out');
+    } else {
+      cloud.classList.add('show');
+    }
+
+    clearTimeout(cloudTimer);
+    const mult = (ANIM_SPEEDS[S.animSpeed] || ANIM_SPEEDS.standard).mult;
+    cloudTimer = setTimeout(() => {
+      cloud.classList.remove('show', 'bump');
+    }, Math.round(2100 * Math.max(0.85, mult)));
+  }
+
+  /* =========================================================
+     Spring-Physics Damped Harmonic Oscillator (Hero Ring & %)
+     ========================================================= */
+  const RING_R = 35;
+  const RING_C = 2 * Math.PI * RING_R;
+
+  /* The ring/bar animate through CSS transitions: one write, zero per-frame JS */
+  function paintRingTo(pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    const fill = $('#heroRingFill');
+    if (fill) fill.style.strokeDashoffset = (RING_C * (1 - clamped / 100)).toFixed(2);
+    const pctEl = $('#heroPct');
+    if (pctEl) {
+      pctEl.textContent = Math.round(clamped) + '%';
+      waapi(pctEl, [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.14)', offset: 0.4 },
+        { transform: 'scale(1)' }
+      ], 380, 'ease-out');
+    }
+    const bar = $('#heroBarFill');
+    if (bar) bar.style.transform = 'scaleX(' + (clamped / 100).toFixed(4) + ')';
+  }
+
+  /* =========================================================
+     Radial Spark Burst (8 Luminous Particles)
+     ========================================================= */
+  function spawnSparks(el, accentColor) {
+    if (S.lite || !el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = [accentColor || '#7c5dfa', '#a78bfa', '#c4b5fd', '#5eead4'];
+    const frag = document.createDocumentFragment();
+    const sparks = [];
+
+    for (let i = 0; i < 8; i++) {
+      const spark = document.createElement('span');
+      spark.className = 'spark';
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.35 - 0.17);
+      const dist = 24 + Math.random() * 18;
+      spark.style.left = cx + 'px';
+      spark.style.top = cy + 'px';
+      spark.style.background = colors[i % colors.length];
+      frag.appendChild(spark);
+      sparks.push([spark, Math.cos(angle) * dist, Math.sin(angle) * dist]);
+    }
+    document.body.appendChild(frag);
+
+    sparks.forEach(([spark, dx, dy]) => {
+      const a = spark.animate([
+        { transform: 'translate(-50%, -50%) translate(0px, 0px) scale(1.1)', opacity: 1 },
+        { transform: `translate(-50%, -50%) translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(0)`, opacity: 0 }
+      ], { duration: 560 * animMult(), easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+      a.onfinish = () => spark.remove();
+    });
+  }
+
+  /* =========================================================
+     Analytics Helpers
+     ========================================================= */
+  const isDone = (id, k) => (S.log[k] || []).includes(id);
+
+  function currentStreak(id) {
+    const d = today();
+    if (!isDone(id, dateKey(d))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (isDone(id, dateKey(d))) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+
+  function longestStreak(id) {
+    const ks = Object.keys(S.log).filter(k => (S.log[k] || []).includes(id)).sort();
+    let best = 0, cur = 0, prev = null;
+    for (const k of ks) {
+      const d = new Date(k + 'T00:00:00');
+      cur = (prev && Math.round((d - prev) / 864e5) === 1) ? cur + 1 : 1;
+      if (cur > best) best = cur;
+      prev = d;
+    }
+    return best;
+  }
+
+  function weeklyCompletionRate() {
+    const totalHabits = S.habits.length;
+    if (!totalHabits) return 0;
+    const t = today();
+    let hits = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(t);
+      d.setDate(t.getDate() - i);
+      const k = dateKey(d);
+      hits += S.habits.filter(h => isDone(h.id, k)).length;
+    }
+    return Math.round((hits / (totalHabits * 7)) * 100);
+  }
+
+  /* =========================================================
+     TRUE IN-PLACE PARALLEL TOGGLE (No Full DOM Nuke!)
+     ========================================================= */
+  const animMult = () => (ANIM_SPEEDS[S.animSpeed] || ANIM_SPEEDS.standard).mult;
+  const SPRING = 'cubic-bezier(0.22, 1.28, 0.36, 1)';
+  const FLUID = 'cubic-bezier(0.25, 1.06, 0.32, 1)';
+
+  function waapi(el, frames, ms, easing, extra) {
+    if (!el || !el.animate) return;
+    try {
+      el.animate(frames, Object.assign({ duration: ms * animMult(), easing }, extra || {}));
+    } catch (e) {}
+  }
+
+  function replay(el, cls) {
+    el.classList.remove(cls);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls)));
+  }
+
+  function popAnim(btn) {
+    waapi(btn, [
+      { transform: 'scale(1)' },
+      { transform: 'scale(0.78)', offset: 0.24 },
+      { transform: 'scale(1.18)', offset: 0.62 },
+      { transform: 'scale(1)' }
+    ], 420, 'ease-out');
+  }
+
+  function sweepAnim(card) {
+    waapi(card.querySelector('.hc-sheen'), [
+      { transform: 'translateX(-110%)' },
+      { transform: 'translateX(120%)' }
+    ], 650, FLUID);
+  }
+
+  function odoAnim(el, up) {
+    const from = up ? '55%' : '-55%';
+    waapi(el, [
+      { transform: `translateY(${from})`, opacity: 0.25 },
+      { transform: 'translateY(0)', opacity: 1 }
+    ], 320, SPRING);
+  }
+
+  function barFlash(bar) {
+    waapi(bar, [
+      { transform: 'translateX(-110%)' },
+      { transform: 'translateX(120%)' }
+    ], 800, 'ease-out', { pseudoElement: '::after' });
+  }
+
+  function toggleHabitInPlace(id, cbBtn) {
+    const prevDoneCnt = S.habits.filter(h => isDone(h.id, sel)).length;
+    const list = S.log[sel] ? S.log[sel].slice() : [];
+    const idx = list.indexOf(id);
+    const nowDone = idx < 0;
+
+    if (nowDone) list.push(id);
+    else list.splice(idx, 1);
+
+    if (list.length) S.log[sel] = list;
+    else delete S.log[sel];
+    save();
+
+    const habit = S.habits.find(h => h.id === id);
+    const card = cbBtn ? cbBtn.closest('.hc') : document.querySelector(`.hc[data-id="${id}"]`);
+    const total = S.habits.length;
+    const doneCnt = S.habits.filter(h => isDone(h.id, sel)).length;
+    const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+
+    // 1. Update Card & Checkbox Micro-Physics in-place
+    if (card) {
+      card.classList.toggle('ok', nowDone);
+      const btn = card.querySelector('.cb');
+      if (btn) {
+        btn.setAttribute('aria-label', nowDone ? 'Белгіні алу' : 'Орындалды деп белгілеу');
+        popAnim(btn);
+        if (nowDone) {
+          const meta = habit ? ICONS_META[habitIconKey(habit)] : null;
+          const sparkColor = meta ? meta.color : '#7c5dfa';
+          requestAnimationFrame(() => spawnSparks(btn, sparkColor));
+        }
+      }
+
+      if (nowDone) {
+        sweepAnim(card);
+      }
+
+      // Update streak badge in-place
+      const st = currentStreak(id);
+      const metaEl = card.querySelector('.hc-meta');
+      if (metaEl && habit) {
+        metaEl.innerHTML = `${ic('repeat', 13)}<span>${FREQS[habitFreqKey(habit)]}</span>${st > 0 ? `<span>·</span><span class="hc-streak">🔥 ${st} күн</span>` : ''}`;
+      }
+
+      // If active filter hides this card now, smoothly collapse it after micro-physics finish
+      if ((filt === 'todo' && nowDone) || (filt === 'done' && !nowDone)) {
+        setTimeout(() => {
+          card.classList.add('collapsing');
+          setTimeout(() => {
+            card.remove();
+            const host = $('#habitList');
+            if (host && !host.querySelector('.hc')) {
+              host.innerHTML = `<div class="empty stagger-item"><p>«${FILTER_LABELS[filt]}» сүзгісінде әдет қалмады.</p><button class="btn ghost ripple-host" data-set-filt="all" style="margin-top:14px">Барлығын көрсету</button></div>`;
+            }
+          }, 340);
+        }, 280);
+      }
+    }
+
+    // 2. Update Hero Odometer & Spring Progress Ring in-place
+    const odoDone = $('#heroDone');
+    if (odoDone) {
+      odoDone.textContent = String(doneCnt);
+      odoAnim(odoDone, doneCnt >= prevDoneCnt);
+    }
+
+    const msgEl = $('#heroMsg');
+    if (msgEl) msgEl.textContent = motivationalMsg(pct);
+
+    paintRingTo(pct);
+
+    const barFill = $('#heroBarFill');
+    if (barFill) barFlash(barFill);
+
+    // 3. 100% Celebration & Fluid Cloud Feedback
+    const hero = $('#heroCard');
+    if (nowDone && total > 0 && doneCnt === total) {
+      if (hero) {
+        replay(hero, 'celebrate');
+        const ringEl = hero.querySelector('.ring-wrap');
+        requestAnimationFrame(() => spawnSparks(ringEl, '#a78bfa'));
+      }
+      showCloud('Барлық әдет орындалды! 🎉', 'sparkle', 'gold');
+    } else if (nowDone && habit) {
+      showCloud(`«${habit.name}» орындалды`, 'check', 'ok');
+    } else if (!nowDone && habit) {
+      showCloud(`Белгі алынды · ${doneCnt}/${total}`, 'repeat', '');
+    }
+  }
+
+  /* =========================================================
+     View Renderers
+     ========================================================= */
+  function renderHeader(title) {
+    return `
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn ripple-host" data-drawer-open aria-label="Мәзірді ашу">${ic('menu', 21)}</button>
+          <h1>${title}</h1>
+        </div>
+        <button class="av ripple-host" data-tab="prof" aria-label="Профиль">${esc(getInitials(S.name))}</button>
+      </header>`;
+  }
+
+  const emptyStateHtml = `
+    <div class="empty stagger-item">
+      <div class="empty-ic">🌱</div>
+      <p>Әзірге әдет жоқ.<br>Күнделікті дамуды бастау үшін алғашқы әдетіңізді қосыңыз!</p>
+      <button class="btn ripple-host" data-open-add style="margin-top:16px">${ic('plus', 18)} Әдет қосу</button>
+    </div>`;
+
+  function renderHabitCardHtml(h, index) {
+    const ok = isDone(h.id, sel);
+    const meta = ICONS_META[habitIconKey(h)];
+    const st = currentStreak(h.id);
+    const stagger = Math.min(index, 8);
+    return `
+      <div class="hc ripple-host stagger-item${ok ? ' ok' : ''}" data-id="${h.id}" style="--stagger:${stagger}">
+        <div class="hc-sheen" aria-hidden="true"></div>
+        <div class="ico-badge" style="--ib:${meta.bg};--ic:${meta.color}">
+          ${ic(habitIconKey(h), 22)}
+        </div>
+        <div class="hc-body">
+          <div class="hc-name">${esc(h.name)}</div>
+          ${h.note ? `<div class="hc-note">${esc(h.note)}</div>` : ''}
+          <div class="hc-meta">
+            ${ic('repeat', 13)}
+            <span>${FREQS[habitFreqKey(h)]}</span>
+            ${st > 0 ? `<span>·</span><span class="hc-streak">🔥 ${st} күн</span>` : ''}
+          </div>
+        </div>
+        <div class="hc-actions">
+          <button class="edit-btn ripple-host" data-edit="${h.id}" aria-label="Өңдеу">${ic('pencil', 16)}</button>
+          <button class="cb ripple-host" data-toggle="${h.id}" aria-label="${ok ? 'Белгіні алу' : 'Орындалды деп белгілеу'}">
+            ${ic('check', 18)}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function renderHabitsView() {
+    const tKey = dateKey(today());
+    const sd = new Date(sel + 'T00:00:00');
+    const isToday = sel === tKey;
+    const total = S.habits.length;
+    const doneCnt = S.habits.filter(h => isDone(h.id, sel)).length;
+    const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+
+    let list = S.habits.slice();
+    if (filt === 'todo') list = list.filter(h => !isDone(h.id, sel));
+    if (filt === 'done') list = list.filter(h => isDone(h.id, sel));
+
+    const filtIdx = Math.max(0, FILTERS.indexOf(filt));
+    const cardsHtml = !total
+      ? emptyStateHtml
+      : !list.length
+        ? `<div class="empty stagger-item"><p>«${FILTER_LABELS[filt]}» сүзгісінде әдет табылмады.</p><button class="btn ghost ripple-host" data-set-filt="all" style="margin-top:14px">Барлығын көрсету</button></div>`
+        : list.map((h, i) => renderHabitCardHtml(h, i)).join('');
+
+    const heroDateLabel = isToday ? 'Бүгінгі әдеттер' : `${sd.getDate()} ${KM[sd.getMonth()]} әдеттері`;
+
+    return `
+      ${renderHeader('Әдеттер')}
+      <section class="hero" id="heroCard" aria-label="Күнделікті прогресс">
+        <div class="hero-left">
+          <div class="hero-label-row">
+            <span class="hero-label">${heroDateLabel}</span>
+            <span class="hero-clock" id="heroClock"><b id="heroClockTxt">${clockStr()}</b></span>
+            ${!isToday ? `<button class="today-pill ripple-host" data-go-today>Бүгінге оралу</button>` : ''}
+          </div>
+          <div class="hero-count">
+            <span class="odo-slot"><span class="odo-num" id="heroDone">${doneCnt}</span></span><span>/${total} Орындалды</span>
+          </div>
+          <div class="hero-msg" id="heroMsg">${motivationalMsg(pct)}</div>
+          <div class="pbar" aria-hidden="true"><div class="pbar-fill" id="heroBarFill" style="transform:scaleX(${(pct / 100).toFixed(3)})"></div></div>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 86 86" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c4b5fd"/>
+                <stop offset="100%" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="43" cy="43" r="${RING_R}"/>
+            <circle class="ring-fill" id="heroRingFill" cx="43" cy="43" r="${RING_R}"
+              stroke-dasharray="${RING_C.toFixed(2)}"
+              stroke-dashoffset="${(RING_C * (1 - pct / 100)).toFixed(2)}"/>
+          </svg>
+          <div class="ring-pct" id="heroPct">${pct}%</div>
+        </div>
+      </section>
+
+      <div class="sec-head">
+        <h2>Сіздің әдеттеріңіз</h2>
+      </div>
+
+      <div class="filt-bar" role="tablist" aria-label="Әдеттер сүзгісі">
+        <div class="filt-slider" id="filtSlider" style="transform:translateX(${filtIdx * 100}%)"></div>
+        ${FILTERS.map(k => `<button class="filt-btn${filt === k ? ' on' : ''}" data-set-filt="${k}" role="tab" aria-selected="${filt === k}">${FILTER_LABELS[k]}</button>`).join('')}
+      </div>
+
+      <div class="habit-list" id="habitList">${cardsHtml}</div>`;
+  }
+
+  function renderHomeStatsView() {
+    const totalChecks = Object.values(S.log).reduce((sum, arr) => sum + arr.length, 0);
+    const maxBest = Math.max(0, ...S.habits.map(h => longestStreak(h.id)));
+    const weekRate = weeklyCompletionRate();
+    const t = today();
+
+    if (!S.habits.length) {
+      return `${renderHeader('Басты')}${emptyStateHtml}`;
+    }
+
+    const cards = S.habits.map((h, idx) => {
+      const meta = ICONS_META[habitIconKey(h)];
+      const curSt = currentStreak(h.id);
+      const bestSt = longestStreak(h.id);
+      let cells = '';
+      let hits30 = 0;
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(t);
+        d.setDate(t.getDate() - i);
+        const ok = isDone(h.id, dateKey(d));
+        if (ok) hits30++;
+        const wi = 29 - i;
+        cells += `<i class="${ok ? 'on' : ''}" style="--wi:${wi}"></i>`;
+      }
+      const rate30 = Math.round((hits30 / 30) * 100);
+      return `
+        <div class="card sc stagger-item" style="--ib:${meta.bg};--ic:${meta.color};--stagger:${Math.min(idx + 1, 8)}">
+          <div class="sc-head">
+            <div class="ico-badge">${ic(habitIconKey(h), 19)}</div>
+            <div class="sc-info">
+              <div class="sc-name">${esc(h.name)}</div>
+              <div class="sc-sub">🔥 ${curSt} күн · Рекорд: ${bestSt} · ${rate30}%</div>
+            </div>
+            <button class="edit-btn ripple-host" data-edit="${h.id}" aria-label="Өңдеу">${ic('pencil', 15)}</button>
+          </div>
+          <div class="heat-grid" aria-label="Соңғы 30 күндік белсенділік">${cells}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      ${renderHeader('Басты')}
+      <section class="stats-grid3 stagger-item" style="--stagger:0" aria-label="Жалпы статистика">
+        <div class="card stat-tile">
+          <b>${totalChecks}</b>
+          <span>Барлық белгі</span>
+        </div>
+        <div class="card stat-tile">
+          <b>${maxBest}</b>
+          <span>Ең ұзақ серия</span>
+        </div>
+        <div class="card stat-tile">
+          <b>${weekRate}%</b>
+          <span>Апталық мөлшер</span>
+        </div>
+      </section>
+      <div class="sec-head">
+        <h2>Соңғы 30 күн</h2>
+        <span class="sub" style="font-size:12.5px">${S.habits.length} әдет</span>
+      </div>
+      ${cards}`;
+  }
+
+  function renderCalendarView() {
+    const y = cm.getFullYear();
+    const m = cm.getMonth();
+    const t = today();
+    const tKey = dateKey(t);
+    const total = S.habits.length;
+    const firstOffset = (new Date(y, m, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+    let cells = '';
+    for (let i = 0; i < firstOffset; i++) cells += '<i></i>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(y, m, d);
+      const k = dateKey(dt);
+      const ratio = total ? S.habits.filter(h => isDone(h.id, k)).length / total : 0;
+      const bg = ratio > 0 ? `rgba(124, 93, 250, ${(0.18 + ratio * 0.78).toFixed(2)})` : 'transparent';
+      const hiClass = ratio >= 0.45 ? ' hi' : '';
+      cells += `<button class="cday ripple-host${hiClass}${k === tKey ? ' td' : ''}${k === sel ? ' sel' : ''}" ${dt > t ? 'disabled' : ''} data-pick-date="${k}" style="background:${bg}">${d}</button>`;
+    }
+
+    return `
+      ${renderHeader('Күнтізбе')}
+      <div class="cal-head stagger-item" style="--stagger:0">
+        <button class="cal-nav-btn ripple-host" data-month="-1" aria-label="Алдыңғы ай">‹</button>
+        <div class="cal-title">${KM[m]} ${y}</div>
+        <button class="cal-nav-btn ripple-host" data-month="1" aria-label="Келесі ай">›</button>
+      </div>
+      <div class="cal-wk">${KW.map(w => `<span>${w}</span>`).join('')}</div>
+      <div class="card cal-days stagger-item" style="--stagger:1">${cells}</div>
+      <div class="card cal-legend stagger-item" style="--stagger:2">
+        <span>Орындалу қарқыны</span>
+        <div class="legend-dots" aria-hidden="true">
+          <i style="background:var(--track)"></i>
+          <i style="background:rgba(124,93,250,0.3)"></i>
+          <i style="background:rgba(124,93,250,0.58)"></i>
+          <i style="background:rgba(124,93,250,0.92)"></i>
+        </div>
+      </div>
+      <p class="sub stagger-item" style="--stagger:3;margin:12px 2px 0">Кез келген күнді басып, сол күнгі әдеттерді көріп не белгілей аласыз.</p>`;
+  }
+
+  function renderProfileView() {
+    const totalChecks = Object.values(S.log).reduce((sum, arr) => sum + arr.length, 0);
+    const isDark = S.theme === 'dark';
+
+    return `
+      ${renderHeader('Профиль')}
+      <div class="card prof-card stagger-item" style="--stagger:0">
+        <div class="av big" id="profAv">${esc(getInitials(S.name))}</div>
+        <label for="profNameIn">Атыңыз</label>
+        <input type="text" id="profNameIn" maxlength="24" value="${esc(S.name)}" placeholder="Атыңызды жазыңыз" autocomplete="off">
+      </div>
+
+      <div class="card setting-row stagger-item" style="--stagger:1">
+        <div class="theme-label">
+          <span class="theme-ic">${ic(isDark ? 'moon' : 'sun', 19)}</span>
+          <span>${isDark ? 'Қараңғы режим' : 'Ашық режим'}</span>
+        </div>
+        <button class="switch${isDark ? ' on' : ''}" data-theme-toggle aria-label="Тақырыпты ауыстыру"><i></i></button>
+      </div>
+
+      <div class="card setting-col stagger-item" style="--stagger:2">
+        <div class="theme-label">
+          <span class="theme-ic">${ic('bolt', 19)}</span>
+          <span>Анимация жылдамдығы</span>
+        </div>
+        <div class="speed-seg" role="radiogroup" aria-label="Анимация жылдамдығы">
+          ${Object.entries(ANIM_SPEEDS).map(([k, cfg]) =>
+            `<button class="speed-btn ripple-host${S.animSpeed === k ? ' on' : ''}" data-speed="${k}" role="radio" aria-checked="${S.animSpeed === k}">${cfg.label}</button>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="card setting-row stagger-item" style="--stagger:3">
+        <div class="theme-label">
+          <span class="theme-ic">${ic('bolt', 19)}</span>
+          <span>Жеңіл режим<br><span class="sub" style="font-size:12px;font-weight:500">Эффект аз, жылдамдық көп</span></span>
+        </div>
+        <button class="switch${S.lite ? ' on' : ''}" data-lite-toggle aria-label="Жеңіл режим"><i></i></button>
+      </div>
+
+      <div class="stats-grid2 stagger-item" style="--stagger:3">
+        <div class="card">
+          <b>${S.habits.length}</b>
+          <span>Барлық әдет</span>
+        </div>
+        <div class="card">
+          <b>${totalChecks}</b>
+          <span>Барлық белгі</span>
+        </div>
+      </div>
+
+      <button class="btn red ripple-host stagger-item" data-clear-all style="--stagger:4;width:100%">
+        ${ic('trash', 17)} Барлық деректерді өшіру
+      </button>
+      <p class="sub" style="text-align:center;margin-top:12px">Барлық деректер құрылғыңыздың браузерінде сақталады.</p>`;
+  }
+
+  /* =========================================================
+     Liquid Morphing Bottom Bar
+     ========================================================= */
+  const NAV_ITEMS = [
+    { key: 'home',   icon: 'home',      label: 'Басты' },
+    { key: 'cal',    icon: 'cal',       label: 'Күнтізбе' },
+    { key: 'new',    icon: 'plus',      label: 'Жаңа', isNew: true },
+    { key: 'habits', icon: 'sealCheck', label: 'Әдеттер' },
+    { key: 'prof',   icon: 'user',      label: 'Профиль' }
+  ];
+
+  function initNav() {
+    const nav = $('#nav');
+    const pill = $('#navPill');
+    nav.innerHTML = '';
+    nav.appendChild(pill);
+    NAV_ITEMS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'ntab ripple-host' + (item.isNew ? ' new-tab' : '');
+      if (item.isNew) {
+        btn.setAttribute('data-open-add', '');
+        btn.setAttribute('aria-label', 'Жаңа әдет қосу');
+      } else {
+        btn.setAttribute('data-tab', item.key);
+      }
+      btn.innerHTML = `<span class="nic">${ic(item.icon, item.isNew ? 17 : 22)}</span><span>${item.label}</span>`;
+      nav.appendChild(btn);
+    });
+  }
+
+  function updateNavPill(animateStretch = false) {
+    const nav = $('#nav');
+    const pill = $('#navPill');
+    const buttons = nav.querySelectorAll('.ntab[data-tab]');
+    let activeBtn = null;
+
+    buttons.forEach(b => {
+      const isOn = b.dataset.tab === tab;
+      b.classList.toggle('on', isOn);
+      if (isOn) activeBtn = b;
+    });
+
+    if (activeBtn && pill) {
+      const w = activeBtn.offsetWidth + 'px';
+      if (pill.style.width !== w) pill.style.width = w;
+      pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      if (animateStretch) {
+        waapi(pill, [{ scale: '1 1' }, { scale: '1.16 0.92', offset: 0.45 }, { scale: '1 1' }], 360, FLUID);
+      }
+    }
+  }
+
+  /* =========================================================
+     Side Drawer (with 7-Day Week Strip)
+     ========================================================= */
+  function renderDrawer() {
+    drawerDirty = false;
+    const isDark = S.theme === 'dark';
+    const t = today();
+    const mon = new Date(t);
+    mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+    const weekDays = [...Array(7)].map((_, i) => {
+      const d = new Date(mon);
+      d.setDate(mon.getDate() + i);
+      const k = dateKey(d);
+      return `<button class="wday ripple-host${k === sel ? ' on' : ''}" ${d > t ? 'disabled' : ''} data-drawer-day="${k}"><span>${KW[i]}</span><b>${d.getDate()}</b></button>`;
+    }).join('');
+
+    const filterItems = FILTERS.map(k => `
+      <button class="drawer-item ripple-host${filt === k ? ' on' : ''}" data-drawer-filt="${k}">
+        <span class="drawer-item-left">${ic('filter', 18)}<span>${FILTER_LABELS[k]}</span></span>
+        ${filt === k ? ic('check', 17) : ''}
+      </button>`).join('');
+
+    $('#drawerBody').innerHTML = `
+      <div class="drawer-top">
+        <div class="drawer-brand">
+          <span style="color:var(--accent);display:grid;place-items:center">${ic('sealCheck', 24)}</span>
+          <span>Әдет трекері</span>
+        </div>
+        <button class="drawer-close ripple-host" data-drawer-close aria-label="Жабу">${ic('close', 18)}</button>
+      </div>
+
+      <div>
+        <div class="drawer-sec-title">Осы апта</div>
+        <div class="week-strip">${weekDays}</div>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div>
+        <div class="drawer-sec-title">Сүзгі</div>
+        <div class="drawer-list">${filterItems}</div>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <div>
+        <div class="drawer-sec-title">Көрініс</div>
+        <div class="drawer-item" style="cursor:default">
+          <span class="drawer-item-left">${ic(isDark ? 'moon' : 'sun', 18)}<span>${isDark ? 'Қараңғы режим' : 'Ашық режим'}</span></span>
+          <button class="switch${isDark ? ' on' : ''}" data-theme-toggle aria-label="Тақырыпты ауыстыру"><i></i></button>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        Әдет трекері · ColorOS 17 Fluid Physics<br>
+        Барлық деректер осы құрылғыда сақталады.
+      </div>`;
+  }
+
+  function syncDepthLayer() {
+    const anyOpen =
+      $('#drawerOv').classList.contains('show') ||
+      $('#ovAdd').classList.contains('show') ||
+      $('#ovAsk').classList.contains('show');
+    document.body.classList.toggle('depth-open', anyOpen);
+  }
+
+  function openDrawer() {
+    if (drawerDirty) renderDrawer();
+    $('#drawerOv').classList.add('show');
+    $('#drawerOv').setAttribute('aria-hidden', 'false');
+    syncDepthLayer();
+  }
+
+  function closeDrawer() {
+    $('#drawerOv').classList.remove('show');
+    $('#drawerOv').setAttribute('aria-hidden', 'true');
+    syncDepthLayer();
+  }
+
+  /* =========================================================
+     Add / Edit Sheet & Confirm Sheet + Swipe-to-Dismiss
+     ========================================================= */
+  function renderFormPickers() {
+    $('#freqChips').innerHTML = Object.entries(FREQS).map(([k, lbl]) =>
+      `<button type="button" class="freq-chip ripple-host${formFreq === k ? ' on' : ''}" data-pick-freq="${k}">${lbl}</button>`
+    ).join('');
+
+    $('#iconPicker').innerHTML = Object.entries(ICONS_META).map(([k, meta]) =>
+      `<button type="button" class="icon-opt ripple-host${formIcon === k ? ' on' : ''}" style="--ib:${meta.bg};--ic:${meta.color}" data-pick-icon="${k}">
+        <span class="mini-badge">${ic(k, 18)}</span>
+        <span>${meta.label}</span>
+      </button>`
+    ).join('');
+  }
+
+  function openHabitSheet(id = null) {
+    editingId = id;
+    const h = id ? S.habits.find(item => item.id === id) : null;
+    $('#sheetTitle').textContent = h ? 'Әдетті өңдеу' : 'Жаңа әдет';
+    $('#nameIn').value = h ? h.name : '';
+    $('#noteIn').value = h ? (h.note || '') : '';
+    formFreq = h ? habitFreqKey(h) : 'daily';
+    formIcon = h ? habitIconKey(h) : 'water';
+    $('#editDelBtn').style.display = h ? 'inline-flex' : 'none';
+    renderFormPickers();
+    $('#sheetAdd').style.transform = '';
+    $('#ovAdd').classList.add('show');
+    syncDepthLayer();
+    setTimeout(() => $('#nameIn').focus(), 480);
+  }
+
+  function closeHabitSheet() {
+    $('#ovAdd').classList.remove('show');
+    $('#sheetAdd').style.transform = '';
+    editingId = null;
+    syncDepthLayer();
+  }
+
+  function saveHabit() {
+    const name = $('#nameIn').value.trim();
+    if (!name) {
+      $('#nameIn').focus();
+      return;
+    }
+    const note = $('#noteIn').value.trim();
+    const isEdit = Boolean(editingId);
+    if (isEdit) {
+      const h = S.habits.find(item => item.id === editingId);
+      if (h) {
+        h.name = name;
+        h.note = note;
+        h.freq = formFreq;
+        h.icon = formIcon;
+      }
+    } else {
+      S.habits.push({
+        id: 'h_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        name,
+        note,
+        freq: formFreq,
+        icon: formIcon
+      });
+    }
+    save();
+    closeHabitSheet();
+    if (tab !== 'habits' && tab !== 'home') tab = 'habits';
+    renderView(false);
+    showCloud(isEdit ? 'Әдет жаңартылды' : `«${name}» қосылды`, isEdit ? 'pencil' : 'plus', 'ok');
+  }
+
+  function deleteHabit(id) {
+    const h = S.habits.find(item => item.id === id);
+    S.habits = S.habits.filter(item => item.id !== id);
+    for (const k of Object.keys(S.log)) {
+      S.log[k] = S.log[k].filter(item => item !== id);
+      if (!S.log[k].length) delete S.log[k];
+    }
+    save();
+    renderView(false);
+    showCloud(h ? `«${h.name}» өшірілді` : 'Әдет өшірілді', 'trash', 'red');
+  }
+
+  function openConfirm(title, subtitle, onYes) {
+    askCallback = onYes;
+    $('#aT').textContent = title;
+    $('#aS').textContent = subtitle;
+    $('#sheetAsk').style.transform = '';
+    $('#ovAsk').classList.add('show');
+    syncDepthLayer();
+  }
+
+  function closeConfirm() {
+    $('#ovAsk').classList.remove('show');
+    $('#sheetAsk').style.transform = '';
+    askCallback = null;
+    syncDepthLayer();
+  }
+
+  // Real Touch/Pointer Swipe-to-Dismiss with Rubber-Band Resistance
+  function initSheetDrag(zone) {
+    const ovId = zone.dataset.dragSheet;
+    const ov = $('#' + ovId);
+    const sheet = ov.querySelector('.sheet');
+    let startY = 0, lastY = 0, startTime = 0, dragging = false;
+
+    zone.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      startY = lastY = e.clientY;
+      startTime = performance.now();
+      sheet.classList.add('dragging');
+      zone.setPointerCapture(e.pointerId);
+    });
+
+    zone.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      lastY = e.clientY;
+      // Rubber-band resistance when dragging upward
+      const offset = dy < 0 ? dy * 0.22 : dy;
+      sheet.style.transform = `translateY(${offset}px)`;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('dragging');
+      const dy = lastY - startY;
+      const dt = Math.max(1, performance.now() - startTime);
+      const velocity = dy / dt;
+      if (dy > 90 || velocity > 0.55) {
+        if (ovId === 'ovAdd') closeHabitSheet();
+        else closeConfirm();
+      } else {
+        sheet.style.transform = '';
+      }
+    };
+
+    zone.addEventListener('pointerup', endDrag);
+    zone.addEventListener('pointercancel', endDrag);
+  }
+
+  document.querySelectorAll('[data-drag-sheet]').forEach(initSheetDrag);
+
+  /* =========================================================
+     Main View Dispatcher (Choreographed Transitions)
+     ========================================================= */
+  let lastTab = tab;
+  const PANES = {};
+  const dirty = new Set(TAB_ORDER);
+  const VIEWS = {
+    habits: renderHabitsView,
+    home:   renderHomeStatsView,
+    cal:    renderCalendarView,
+    prof:   renderProfileView
+  };
+  let preTimer = 0;
+
+  function initPanes() {
+    const app = $('#app');
+    TAB_ORDER.forEach(k => {
+      const d = document.createElement('section');
+      d.className = 'pane';
+      d.dataset.pane = k;
+      app.appendChild(d);
+      PANES[k] = d;
+    });
+  }
+
+  function renderPane(k, quiet) {
+    const pane = PANES[k];
+    pane.classList.toggle('nostagger', !!quiet);
+    pane.innerHTML = VIEWS[k]();
+    dirty.delete(k);
+  }
+
+  const idle = cb => (window.requestIdleCallback ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 120));
+
+  /* hidden panes are built in idle time, so a tab switch is only a display toggle */
+  function prerenderStep() {
+    const k = TAB_ORDER.find(x => x !== tab && dirty.has(x));
+    if (k) {
+      renderPane(k, true);
+      idle(prerenderStep);
+      return;
+    }
+    if (drawerDirty && !$('#drawerOv').classList.contains('show')) renderDrawer();
+  }
+
+  function schedulePrerender() {
+    clearTimeout(preTimer);
+    preTimer = setTimeout(() => idle(prerenderStep), 650);
+  }
+
+  function showPane(animateDir = false, scrollTop = false) {
+    if (dirty.has(tab)) renderPane(tab, true);
+    TAB_ORDER.forEach(k => PANES[k].classList.toggle('active', k === tab));
+
+    if (animateDir) {
+      const dir = TAB_ORDER.indexOf(tab) >= TAB_ORDER.indexOf(lastTab) ? 1 : -1;
+      waapi(PANES[tab], [
+        { opacity: 0, transform: `translateX(${26 * dir}px) scale(0.985)` },
+        { opacity: 1, transform: 'translateX(0) scale(1)' }
+      ], 380, FLUID);
+    }
+    lastTab = tab;
+
+    updateNavPill(animateDir);
+    $('#fab').classList.toggle('hidden', tab !== 'habits');
+    if (drawerDirty && $('#drawerOv').classList.contains('show')) renderDrawer();
+    if (scrollTop) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /* state changed: rebuild the visible pane, invalidate the rest */
+  function renderView(animateDir = false, scrollTop = false) {
+    TAB_ORDER.forEach(k => { if (k !== tab) dirty.add(k); });
+    drawerDirty = true;
+    renderPane(tab, !!animateDir);
+    showPane(animateDir, scrollTop);
+    schedulePrerender();
+  }
+
+  /* =========================================================
+     Global Tactile Compression & Luminous Ripple Engine
+     ========================================================= */
+  /* Press feedback starts after 70ms of a still finger (a scroll never triggers it);
+     a quick tap shows it on release. All values are computed once, no per-move work. */
+  let pend = null;
+  let releaseTimer = 0;
+  const pressState = { el: null };
+
+  function cancelPending() {
+    if (pend) { clearTimeout(pend.timer); pend = null; }
+  }
+
+  function beginPress(el, p, r) {
+    const pressure = (p.type !== 'mouse' && p.pressure > 0) ? p.pressure : 0.5;
+    const nx = Math.max(-1, Math.min(1, ((p.x - r.left) / Math.max(1, r.width)) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((p.y - r.top) / Math.max(1, r.height)) * 2 - 1));
+    const k = Math.max(0.3, Math.min(1, 52 / Math.max(1, Math.min(r.width, r.height))));
+    const st = el.style;
+    st.setProperty('--tx', nx.toFixed(3));
+    st.setProperty('--ty', ny.toFixed(3));
+    st.setProperty('--k', k.toFixed(3));
+    st.setProperty('--sq', (1 - (0.045 + pressure * 0.05) * k).toFixed(4));
+  }
+
+  function firePress() {
+    if (!pend) return;
+    const p = pend;
+    pend = null;
+    clearTimeout(p.timer);
+    const target = p.target;
+    if (!target.isConnected) return;
+    const rect = target.getBoundingClientRect();
+    target.classList.add('tap-press');
+    pressState.el = target;
+    beginPress(target, p, rect);
+
+    if (!S.lite && target.classList.contains('ripple-host')) {
+      const rip = document.createElement('span');
+      rip.className = 'tap-ripple';
+      const size = Math.max(rect.width, rect.height);
+      rip.style.width = size + 'px';
+      rip.style.height = size + 'px';
+      rip.style.left = (p.x - rect.left) + 'px';
+      rip.style.top = (p.y - rect.top) + 'px';
+      target.appendChild(rip);
+      setTimeout(() => rip.remove(), 700);
+    }
+  }
+
+  function releasePress() {
+    pressState.el = null;
+    document.querySelectorAll('.tap-press').forEach(el => {
+      el.classList.remove('tap-press');
+      ['--tx', '--ty', '--sq', '--k'].forEach(p => el.style.removeProperty(p));
+    });
+  }
+
+  document.addEventListener('pointerdown', e => {
+    const target = e.target.closest('button, .hc');
+    if (!target || target.disabled) return;
+    cancelPending();
+    clearTimeout(releaseTimer);
+    pend = { target, x: e.clientX, y: e.clientY, type: e.pointerType, pressure: e.pressure, timer: setTimeout(firePress, 70) };
+  }, { passive: true });
+
+  document.addEventListener('pointermove', e => {
+    if (pend && Math.abs(e.clientX - pend.x) + Math.abs(e.clientY - pend.y) > 10) cancelPending();
+  }, { passive: true });
+
+  document.addEventListener('pointerup', () => {
+    clearTimeout(releaseTimer);
+    if (pend) {
+      firePress();
+      releaseTimer = setTimeout(releasePress, 120);
+    } else {
+      releasePress();
+    }
+  }, { passive: true });
+
+  document.addEventListener('pointercancel', () => {
+    cancelPending();
+    clearTimeout(releaseTimer);
+    releasePress();
+  }, { passive: true });
+
+  /* Карточканы саусаққа ілестіріп сүйреу: оңға = орындау, солға = өңдеу */
+  function initCardDrag() {
+    const app = $('#app');
+    const LIM = 150, THRESH = 96;
+    let card = null, pid = null, sx = 0, sy = 0, active = false, dx = 0;
+
+    app.addEventListener('pointerdown', e => {
+      const c = e.target.closest('.hc');
+      if (!c || e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      card = c; pid = e.pointerId; sx = e.clientX; sy = e.clientY; active = false; dx = 0;
+    });
+
+    app.addEventListener('pointermove', e => {
+      if (!card || e.pointerId !== pid) return;
+      const mx = e.clientX - sx;
+      const my = e.clientY - sy;
+      if (!active) {
+        if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) { card = null; return; }
+        if (Math.abs(mx) < 8) return;
+        active = true;
+        card.classList.add('dragging-card');
+        try { card.setPointerCapture(pid); } catch (_) {}
+      }
+      dx = LIM * Math.tanh(mx / LIM);
+      card.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      card.classList.toggle('armed', Math.abs(dx) >= THRESH);
+    });
+
+    const finish = e => {
+      if (!card || e.pointerId !== pid) return;
+      const c = card;
+      card = null;
+      if (!active) return;
+      active = false;
+      c.classList.remove('dragging-card', 'armed');
+      const go = Math.abs(dx) >= THRESH && e.type === 'pointerup';
+      ['--dx'].forEach(p => c.style.removeProperty(p));
+      if (go) {
+        if (dx > 0) toggleHabitInPlace(c.dataset.id, c.querySelector('.cb'));
+        else openHabitSheet(c.dataset.id);
+      }
+    };
+    app.addEventListener('pointerup', finish);
+    app.addEventListener('pointercancel', finish);
+  }
+
+  /* Сағат: ашылу экранынан hero картасына ұшып барады */
+  const WEEKDAYS = ['жексенбі', 'дүйсенбі', 'сейсенбі', 'сәрсенбі', 'бейсенбі', 'жұма', 'сенбі'];
+
+  function clockStr() {
+    const d = new Date();
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function startClockTicker() {
+    setInterval(() => {
+      const t = $('#heroClockTxt');
+      if (t) t.textContent = clockStr();
+    }, 10000);
+  }
+
+  function runClockIntro() {
+    const intro = $('#clockIntro');
+    if (!intro) return;
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('adet-intro') === '1';
+      sessionStorage.setItem('adet-intro', '1');
+    } catch (e) {}
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen || reduce) { intro.remove(); return; }
+
+    const stage = $('#stage');
+    const big = $('#ciClock');
+    const d = new Date();
+    big.textContent = clockStr();
+    $('#ciDate').textContent = `${d.getDate()} ${KM[d.getMonth()]}, ${WEEKDAYS[d.getDay()]}`;
+    intro.classList.add('show');
+    stage.classList.add('pre');
+
+    let started = false;
+    let timer = null;
+    const go = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(timer);
+      const mult = (ANIM_SPEEDS[S.animSpeed] || ANIM_SPEEDS.standard).mult;
+      const target = $('#heroClockTxt');
+      const pill = $('#heroClock');
+      const a = big.getBoundingClientRect();
+      const b = target ? target.getBoundingClientRect() : null;
+      stage.classList.remove('pre');
+      stage.classList.add('reveal');
+      setTimeout(() => stage.classList.remove('reveal'), 1100);
+      intro.classList.add('leaving');
+
+      if (b && a.width) {
+        if (pill) pill.style.opacity = '0';
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        const sc = b.width / a.width;
+        const anim = big.animate(
+          [{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }],
+          { duration: 720 * mult, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' }
+        );
+        anim.onfinish = () => {
+          if (pill) pill.style.opacity = '';
+          big.style.visibility = 'hidden';
+          setTimeout(() => intro.remove(), 300);
+        };
+      } else {
+        setTimeout(() => intro.remove(), 700);
+      }
+    };
+
+    intro.addEventListener('pointerdown', go);
+    document.addEventListener('keydown', go, { once: true });
+    timer = setTimeout(go, 1800);
+  }
+
+  /* =========================================================
+     Event Delegation
+     ========================================================= */
+  $('#fab').innerHTML = ic('plus', 26);
+  $('#closeAddX').innerHTML = ic('close', 18);
+
+  document.addEventListener('click', e => {
+    const hit = s => e.target.closest(s);
+    let el;
+
+    if (el = hit('[data-tab]')) {
+      const next = el.dataset.tab;
+      if (tab !== next) {
+        tab = next;
+        showPane(true, true);
+      }
+    } else if (hit('[data-drawer-open]')) {
+      openDrawer();
+    } else if (hit('[data-drawer-close]') || e.target === $('#drawerOv')) {
+      closeDrawer();
+    } else if (el = hit('[data-drawer-day]')) {
+      sel = el.dataset.drawerDay;
+      tab = 'habits';
+      closeDrawer();
+      renderView(false, true);
+    } else if (el = hit('[data-drawer-filt]')) {
+      filt = el.dataset.drawerFilt;
+      tab = 'habits';
+      closeDrawer();
+      renderView(false, true);
+    } else if (el = hit('[data-set-filt]')) {
+      const nextFilt = el.dataset.setFilt;
+      if (filt !== nextFilt) {
+        filt = nextFilt;
+        drawerDirty = true;
+        const idx = Math.max(0, FILTERS.indexOf(filt));
+        const slider = $('#filtSlider');
+        if (slider) slider.style.transform = `translateX(${idx * 100}%)`;
+        document.querySelectorAll('.filt-btn').forEach(b => {
+          const on = b.dataset.setFilt === filt;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        // Update habit list smoothly in-place
+        const host = $('#habitList');
+        if (host) {
+          let list = S.habits.slice();
+          if (filt === 'todo') list = list.filter(h => !isDone(h.id, sel));
+          if (filt === 'done') list = list.filter(h => isDone(h.id, sel));
+          host.innerHTML = !S.habits.length
+            ? emptyStateHtml
+            : !list.length
+              ? `<div class="empty stagger-item"><p>«${FILTER_LABELS[filt]}» сүзгісінде әдет табылмады.</p><button class="btn ghost ripple-host" data-set-filt="all" style="margin-top:14px">Барлығын көрсету</button></div>`
+              : list.map((h, i) => renderHabitCardHtml(h, i)).join('');
+        }
+      }
+    } else if (hit('#fab') || hit('[data-open-add]')) {
+      openHabitSheet(null);
+    } else if (el = hit('[data-edit]')) {
+      openHabitSheet(el.dataset.edit);
+    } else if (el = hit('[data-toggle]')) {
+      toggleHabitInPlace(el.dataset.toggle, el);
+    } else if (hit('[data-go-today]')) {
+      sel = dateKey(today());
+      renderView(false, false);
+    } else if (el = hit('[data-pick-date]')) {
+      sel = el.dataset.pickDate;
+      tab = 'habits';
+      renderView(true, true);
+    } else if (el = hit('[data-month]')) {
+      cm = new Date(cm.getFullYear(), cm.getMonth() + Number(el.dataset.month), 1);
+      renderView(false, false);
+    } else if (el = hit('[data-pick-freq]')) {
+      formFreq = el.dataset.pickFreq;
+      renderFormPickers();
+    } else if (el = hit('[data-pick-icon]')) {
+      formIcon = el.dataset.pickIcon;
+      renderFormPickers();
+    } else if (hit('#saveAdd')) {
+      saveHabit();
+    } else if (hit('#cancelAdd') || hit('#closeAddX')) {
+      closeHabitSheet();
+    } else if (hit('#editDelBtn') && editingId) {
+      const id = editingId;
+      const h = S.habits.find(item => item.id === id);
+      closeHabitSheet();
+      openConfirm('Әдетті өшіру керек пе?', h ? `«${h.name}» және оның барлық тарихы жойылады.` : '', () => deleteHabit(id));
+    } else if (hit('[data-theme-toggle]')) {
+      S.theme = S.theme === 'dark' ? 'light' : 'dark';
+      save();
+      applyThemeAndSpeed();
+      renderView(false, false);
+      showCloud(S.theme === 'dark' ? 'Қараңғы режим қосылды' : 'Ашық режим қосылды', S.theme === 'dark' ? 'moon' : 'sun');
+    } else if (hit('[data-lite-toggle]')) {
+      S.lite = !S.lite;
+      save();
+      applyThemeAndSpeed();
+      renderView(false, false);
+      showCloud(S.lite ? 'Жеңіл режим қосылды' : 'Жеңіл режим өшірілді', 'bolt');
+    } else if (el = hit('[data-speed]')) {
+      S.animSpeed = el.dataset.speed;
+      save();
+      applyThemeAndSpeed();
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        const on = b.dataset.speed === S.animSpeed;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+      showCloud(`Анимация: ${ANIM_SPEEDS[S.animSpeed].label}`, 'bolt');
+    } else if (hit('[data-clear-all]')) {
+      openConfirm('Барлық деректер өшсін бе?', 'Барлық әдеттер мен белгілер толық жойылады.', () => {
+        S = { habits: [], log: {}, name: S.name, theme: S.theme, animSpeed: S.animSpeed, lite: S.lite };
+        save();
+        renderView(false, false);
+        showCloud('Барлық деректер тазартылды', 'trash', 'red');
+      });
+    } else if (hit('#aNo')) {
+      closeConfirm();
+    } else if (hit('#aYes')) {
+      const cb = askCallback;
+      closeConfirm();
+      if (cb) cb();
+    } else if (e.target.classList.contains('ov')) {
+      closeHabitSheet();
+      closeConfirm();
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'profNameIn') {
+      S.name = e.target.value.trim();
+      save();
+      const initialsStr = getInitials(S.name);
+      const profAv = $('#profAv');
+      if (profAv) profAv.textContent = initialsStr;
+      document.querySelectorAll('.topbar .av').forEach(a => { a.textContent = initialsStr; });
+    }
+  });
+
+  ['#nameIn', '#noteIn'].forEach(selector => {
+    $(selector).addEventListener('keydown', e => {
+      if (e.key === 'Enter') saveHabit();
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeDrawer();
+      closeHabitSheet();
+      closeConfirm();
+    }
+  });
+
+  window.addEventListener('resize', () => updateNavPill(false));
+
+  /* =========================================================
+     Bootstrap
+     ========================================================= */
+  load();
+  applyThemeAndSpeed();
+  initNav();
+  initPanes();
+  renderView(false, true);
+  requestAnimationFrame(() => updateNavPill(false));
+  initCardDrag();
+  startClockTicker();
+  runClockIntro();
+})();
+</script>
+</body>
+</html>
